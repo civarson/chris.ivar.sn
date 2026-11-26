@@ -1,6 +1,20 @@
 ---
+import { existsSync, readFileSync } from "node:fs";
 import Base from "../layouts/Base.astro";
 import siteInfo from "../../public/0user.json";
+import type { ContactLink } from "../lib/info";
+
+const contacts = siteInfo.contacts as ContactLink[];
+// The portrait only renders once public/portrait.png exists (see scripts/make-portrait.py).
+const hasPortrait = existsSync("public/portrait.png");
+// PNG header: width/height at bytes 16-23. Used so the box matches the image's shape.
+let portraitRatio = "1";
+if (hasPortrait) {
+    const header = readFileSync("public/portrait.png");
+    portraitRatio = `${header.readUInt32BE(16)} / ${header.readUInt32BE(20)}`;
+}
+const linkClass =
+    "text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors";
 ---
 
 <Base title={siteInfo.site.title}
@@ -8,6 +22,9 @@ import siteInfo from "../../public/0user.json";
 
     <section class="container mx-auto px-6 py-16 flex-grow flex flex-col justify-center">
         <div class="max-w-3xl mx-auto w-full">
+            {hasPortrait && (
+                <div class="portrait mb-8" style={`--portrait-ratio: ${portraitRatio}`} role="img" aria-label={`Portrait of ${siteInfo.name}`}></div>
+            )}
             <h1 class="mb-2 text-4xl md:text-5xl font-bold tracking-tight text-balance">{siteInfo.name}</h1>
             {siteInfo.role && <p class="mb-4 text-lg md:text-xl text-muted-foreground">{siteInfo.role}</p>}
 
@@ -19,18 +36,44 @@ import siteInfo from "../../public/0user.json";
             </p>}
 
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                {siteInfo.contacts.map((contact) => (
+                {contacts.map((contact) => (
                         <div>
-                            [{contact.label}: <a
-                                href={contact.href}
-                                target={contact.target}
-                                rel={contact.rel}
-                                class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors"
-                        >{contact.text}</a>]
+                            [{contact.label}: {contact.protect ? (
+                                <a href="#" data-protect={contact.protect} class={linkClass}>
+                                    <noscript>enable JavaScript to see this</noscript>
+                                </a>
+                            ) : (
+                                <a href={contact.href} target={contact.target} rel={contact.rel} class={linkClass}>{contact.text}</a>
+                            )}]
                         </div>
                 ))}
             </div>
         </div>
     </section>
 
+    <script>
+        // Addresses are stored reversed + base64 and only assembled in the browser,
+        // so the plain address never appears in the HTML or in /0user.json.
+        for (const el of document.querySelectorAll<HTMLAnchorElement>("a[data-protect]")) {
+            const addr = atob(el.dataset.protect ?? "").split("").reverse().join("");
+            el.textContent = addr;
+            el.href = "mailto:" + addr;
+            el.removeAttribute("data-protect");
+        }
+    </script>
 </Base>
+
+<style>
+    .portrait {
+        width: 7.5rem;
+        aspect-ratio: var(--portrait-ratio, 1);
+        background-color: var(--foreground);
+        opacity: 0.9;
+        -webkit-mask: url("/portrait.png") center / contain no-repeat;
+        mask: url("/portrait.png") center / contain no-repeat;
+    }
+    :global(.dark) .portrait {
+        -webkit-mask-image: url("/portrait-dark.png");
+        mask-image: url("/portrait-dark.png");
+    }
+</style>

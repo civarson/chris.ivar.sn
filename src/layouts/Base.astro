@@ -19,21 +19,20 @@ const siteUrl = info.site.url;
 const siteLocale = info.site.locale ?? 'en_US';
 const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
 ---
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <meta name="description" content={description}/>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <link rel="mask-icon" href="/favicon.svg" color="#222222"/>
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131316"/>
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd"/>
+    <meta name="theme-color" content="#131316"/>
     <meta name="msapplication-TileColor" content="#131316"/>
     <meta name="robots" content="index,follow"/>
     <script is:inline>
       (() => {
         const stored = localStorage.getItem('theme');
-        const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = stored ? stored !== 'light' : true; // dark by default
         document.documentElement.classList.toggle('dark', dark);
       })();
     </script>

@@ -6,6 +6,8 @@ export interface ContactLink {
     href: string;
     target?: string;
     rel?: string;
+    /** base64 of the reversed address; decoded client-side so it never appears in HTML */
+    protect?: string;
 }
 
 export interface SiteMeta {
