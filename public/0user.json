@@ -1,0 +1,25 @@
+{
+    "name": "Chris Ivarson",
+    "role": "",
+    "home": {
+        "bio": "Hi, I'm Chris. This is where I keep the things I build and write about.",
+        "note": "Check out my projects, or say hi on GitHub."
+    },
+    "site": {
+        "name": "chris.ivar.sn",
+        "url": "https://chris.ivar.sn",
+        "title": "Chris Ivarson",
+        "description": "Projects and writing by Chris Ivarson.",
+        "locale": "en_US",
+        "ogImage": ""
+    },
+    "contacts": [
+        {
+            "label": "github",
+            "text": "@civarson",
+            "href": "https://github.com/civarson",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+        }
+    ]
+}
