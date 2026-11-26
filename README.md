@@ -9,7 +9,7 @@ Built with [Astro](https://astro.build), React and Tailwind CSS v4, and deployed
 | What | Where |
 | --- | --- |
 | Name, bio, contact links, site metadata | `public/0user.json` |
-| Blog posts | `src/content/archives/*.md` |
+| Blog posts (served at `/blog`) | `src/content/archives/*.md` |
 | Projects | `src/content/projects/*.md` |
 | Colours and fonts | `src/styles/global.css` |
 

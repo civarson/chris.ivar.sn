@@ -65,7 +65,7 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
         "url": siteUrl,
         "potentialAction": {
           "@type": "SearchAction",
-          "target": `${siteUrl}/archives?q={search_term_string}`,
+          "target": `${siteUrl}/blog?q={search_term_string}`,
           "query-input": "required name=search_term_string"
         }
       })} />
