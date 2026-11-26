@@ -22,7 +22,8 @@ ap.add_argument("photo")
 ap.add_argument("-o", "--out", default="public/portrait.png")
 ap.add_argument("--width", type=int, default=120, help="dot columns (= CSS px wide on screen)")
 ap.add_argument("--height-ratio", type=float, default=0.9, help="crop height as a fraction of width (head and shoulders)")
-ap.add_argument("--contrast", type=float, default=1.25)
+ap.add_argument("--contrast", type=float, default=1.15)
+ap.add_argument("--max-density", type=float, default=0.85, help="darkest tone as a fraction of solid dots; lower = airier")
 ap.add_argument("--gamma", type=float, default=0.9, help="<1 lightens midtones (fewer dots)")
 ap.add_argument("--scale", type=int, default=2, help="pixels per dot, for sharp retina rendering")
 args = ap.parse_args()
@@ -80,6 +81,7 @@ def save(ink, path):
 
 # 5. Light-mode mask (dots = shadows) and dark-mode mask (dots = highlights).
 out = Path(args.out)
-save(atkinson(gray), out)
-inv = (1 - gray) * mask + (1 - mask)  # invert the subject, keep the background empty
+lo = 1 - args.max_density  # map tones into [lo, 1] so nothing goes fully solid
+save(atkinson((lo + gray * (1 - lo)) * mask + (1 - mask)), out)
+inv = (lo + (1 - gray) * (1 - lo)) * mask + (1 - mask)  # invert the subject, keep the background empty
 save(atkinson(inv), out.with_name(out.stem + "-dark" + out.suffix))
