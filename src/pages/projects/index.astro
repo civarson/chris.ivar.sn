@@ -19,10 +19,15 @@ const repoName = (href: string) => new URL(href).pathname.replace(/^\/|\/$/g, ""
 
       <ul class="grid gap-4">
         {projects.map((project) => {
-          const { title, description, repo, url, tags } = project.data;
+          const { title, description, repo, url, tags, icon, post } = project.data;
           const primary = url ?? repo;
           return (
-            <li class="group relative rounded-lg border border-border bg-card p-5 transition-colors hover:border-accent/50">
+            <li class="flex items-start gap-4 sm:gap-6">
+              {icon && (
+                <img src={icon} alt="" width="128" height="128" loading="lazy" decoding="async"
+                     class="size-16 sm:size-32 shrink-0 object-contain" />
+              )}
+              <div class="group relative min-w-0 flex-1 rounded-lg border border-border bg-card p-5 transition-colors hover:border-accent/50">
               <div class="flex items-start justify-between gap-4">
                 <h2 class="text-lg font-semibold tracking-tight text-card-foreground">
                   {primary ? (
@@ -43,6 +48,12 @@ const repoName = (href: string) => new URL(href).pathname.replace(/^\/|\/$/g, ""
                 {tags.map((tag) => (
                   <span class="font-mono"><span class="text-accent/70">#</span>{tag}</span>
                 ))}
+              </div>
+              {post && (
+                <a href={post} class="relative z-10 mt-4 inline-flex items-center gap-1 text-sm text-accent hover:underline underline-offset-2">
+                  Read the write-up <span aria-hidden="true">→</span>
+                </a>
+              )}
               </div>
             </li>
           );

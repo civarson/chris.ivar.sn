@@ -27,6 +27,10 @@ const projects = defineCollection({
     description: z.string(),
     repo: z.string().url().optional(),
     url: z.string().url().optional(),
+    /** square image in public/, shown at 128×128 next to the card (use a 256×256 file) */
+    icon: z.string().optional(),
+    /** link to a blog post about the project, e.g. /blog/my-post */
+    post: z.string().optional(),
     tags: z.array(z.string()).default([]),
     order: z.number().default(100),
     draft: z.boolean().optional().default(false)
