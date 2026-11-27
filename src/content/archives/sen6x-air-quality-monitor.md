@@ -178,6 +178,25 @@ esphome run aqs-sen6x-c3.yaml    # builds and flashes the device over Wi-Fi
 
 Every flashed change bumps a build number, which shows up in Home Assistant as the firmware version and on screen after a button tap. Build 21 is current. The full history is in the [changelog](https://github.com/civarson/SEN6X_ESPHOME/blob/main/adafruit-supermini/CHANGELOG.md).
 
+## What it cost
+
+I wanted this to be a cheap build, and it isn't. The sensor alone costs more than a lot of off-the-shelf air quality monitors. Rough US prices at the time of writing, before shipping and tax:
+
+| Part | Approx. price |
+| :---- | :---- |
+| Sensirion SEN66 | ~$60 |
+| Adafruit SEN6x breakout | ~$4.50 |
+| Adafruit 1.28" round TFT | ~$17.50 |
+| ESP32-C3 SuperMini | $3–6 each, usually sold in multi-packs |
+| JST-GH and STEMMA QT cables, wire, button, filament | a few dollars more |
+| **Total** | **roughly $85–90** |
+
+The SEN66 is about two-thirds of that. A few ways to bring it down:
+
+- **Use the SEN65 instead.** Same family and same connector, minus the CO₂ sensor, for well under half the price. The catch is that CO₂ is one of the most useful readings in a closed room.
+- **Skip the breakout** and wire the bare sensor to 3.3 V the way doctormord does. That saves about $4.50, at the cost of the regulator and pull-ups.
+- **Use a generic GC9A01 round display** instead of Adafruit's. It's cheaper, but it's a different shape, so my case won't fit it (doctormord's will). Adafruit's display is also listed as discontinued at DigiKey, so it may get harder to find anyway.
+
 ## Build your own
 
 Everything personal sits at the top of `aqs-sen6x-c3.yaml`: your latitude and longitude (for sunrise and sunset dimming), your time zone, and your printer's entities. Wi-Fi and keys go in a `secrets.yaml` you create yourself. The [README](https://github.com/civarson/SEN6X_ESPHOME/tree/main/adafruit-supermini) walks through all of it, including how to find your printer's entity IDs in Home Assistant.
