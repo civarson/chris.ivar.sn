@@ -70,6 +70,10 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
         }
       })} />
     )}
+    <!-- Cloudflare Web Analytics (cookieless) -->
+    {import.meta.env.PROD && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "55539c6472d1489d996e9f8c38816b0e"}'></script>
+    )}
 </head>
 <body class="font-sans antialiased bg-background text-foreground flex flex-col min-h-screen">
 <Navigation />
