@@ -1,19 +1,17 @@
 ---
 title: Building a desk air quality monitor for my 3D printer
-description: How I adapted doctormord's SEN6x ESPHome project to different hardware, reworked the screen, and remixed the case into a little alarm clock.
-date: 2026-11-26
+description: Using a SEN6x ESPHome project as a starting point, adapted the hardware I had, reworked the screen, and remixed the case into a little standby device.
+date: 2026-11-27
 tags: [esphome, home-assistant, air-quality, 3d-printing]
 ---
 
-![Render of the finished monitor in the alarm-clock case with the sunburst front](/images/blog/sen6x-air-quality-monitor/case-sunburst.webp)
+![The finished monitor on my desk, showing GOOD air quality with CO₂ at 510 ppm](/images/blog/sen6x-air-quality-monitor/on-desk.webp)
 
-I have a Prusa CORE One in my office, and I wanted something on the desk next to it that tells me, at a glance, whether the air in the room is fine or whether I should open a window. I used to have an IKEA Vindriktning, and I liked its green-to-red light. This time I wanted real numbers behind the colors: particulates, VOCs, CO₂, the lot.
+I wanted a desk monitor next to my Prusa CORE One and upcoming Formlabs Form Studio 1 to track workspace air quality. Formlabs' Alpha resin is low-emission and free of toxic ingredients like ACMO, but no resin is totally fume-free. Upgrading from an IKEA Vindriktning, I wanted actual data—particulates, VOCs, CO₂—instead of basic status lights.
 
 This post covers what I built, what I changed from the project it's based on, and the handful of things that bit me along the way. Everything is on GitHub in [my fork of SEN6X_ESPHOME](https://github.com/civarson/SEN6X_ESPHOME/tree/main/adafruit-supermini).
 
-## Standing on doctormord's shoulders
-
-The starting point is [doctormord's SEN6X_ESPHOME](https://github.com/doctormord/SEN6X_ESPHOME), an ESPHome air quality monitor built around a Sensirion SEN66, an ESP32-C3 and a 1.28" round display, with an [enclosure on MakerWorld](https://makerworld.com/models/2422805). The air-quality logic, the theme engine, the polling that avoids sensor resets and the humidity compensation are all his work. If you want one of these and have his exact parts, build his.
+The starting point is [doctormord's SEN6X_ESPHOME](https://github.com/doctormord/SEN6X_ESPHOME), an ESPHome air quality monitor built around a [Sensirion SEN66](https://sensirion.com/products/catalog/SEN66), an ESP32-C3 and a 1.28" round display, with an [enclosure on MakerWorld](https://makerworld.com/models/2422805). The air-quality logic, the theme engine, the polling that avoids sensor resets and the humidity compensation are all his work. If you want one of these and have his exact parts, build his.
 
 I didn't have his exact parts, and I had opinions about the screen. My version lives in its own `adafruit-supermini` folder in the fork, so his original stays untouched and the credit stays obvious.
 
@@ -35,20 +33,20 @@ It also has a fixed I²C address (0x6B), which matters more than you'd think. Mo
 ## Hardware
 
 | Part | What I used |
-|---|---|
-| Sensor | Sensirion SEN66 |
-| Sensor adapter | Adafruit SEN6x breakout (6331) |
-| Microcontroller | ESP32-C3 SuperMini |
-| Display | Adafruit 1.28" round TFT, GC9A01 (6178) |
-| Button (optional) | 12 mm tactile switch |
-| Wire | 30 AWG |
+| :---- | :---- |
+| Sensor | [Sensirion SEN66](https://www.digikey.com/en/products/detail/sensirion-ag/SEN66-SIN-T/25700945) (Digikey) |
+| Sensor adapter | [Adafruit SEN6x breakout (6331)](https://www.adafruit.com/product/6331) (Adafruit) |
+| Microcontroller | [ESP32-C3 SuperMini](https://www.amazon.com/clp/B0F12JS872) (Amazon) |
+| Display | [Adafruit 1.28" round TFT, GC9A01 (6178)](https://www.adafruit.com/product/6178) (Adafruit) |
+| Button (optional) | 12 mm tactile switch (I had one sitting around) |
+| Wire | 30 AWG, solid or stranded; the smaller the better for fitting in the case |
 
 ### Wiring
 
 **Display → SuperMini**
 
 | Display | SuperMini |
-|---|---|
+| :---- | :---- |
 | Vin | 3.3 |
 | Gnd | G |
 | SCK | 8 |
@@ -63,11 +61,13 @@ MISO, SDCS and 3Vo stay unconnected.
 **SEN6x breakout → SuperMini** (STEMMA QT cable)
 
 | Wire | SuperMini |
-|---|---|
+| :---- | :---- |
 | Red | 5V |
 | Black | G |
 | Blue (SDA) | 6 |
 | Yellow (SCL) | 7 |
+
+![The case opened up: the display's wiring on the lid, with the SEN66, breakout and SuperMini in the base](/images/blog/sen6x-air-quality-monitor/inside-open.webp)
 
 The SEN66 plugs into the breakout with its JST-GH cable. The optional button goes between pin 1 and G.
 
@@ -81,7 +81,7 @@ This didn't start as an ESPHome project. My first plan was a Waveshare ESP32-S3 
 1. **An address clash.** The SEN6x lives at I²C address 0x6B, and so does the IMU on that Waveshare board. Workable with a second I²C bus, but it was the first sign I was fighting the hardware.
 2. **ESPHome already did the hard part.** ESPHome has a built-in `sen6x` component, so the sensor is a few lines of YAML instead of driver code, and the device shows up in Home Assistant natively: no MQTT, over-the-air updates for free.
 
-Then there was the parts shuffle. The first microcontroller I ordered was an ESP32-C3 DevKitM-1, which is far too big for the case. The round display I ended up with is Adafruit's, which is a different shape from the generic module the original case was designed around (round with a tab, 2 mounting holes, an SD slot on the back). The upside of Adafruit's board is its **Lite** pin, so backlight dimming works just like the original. The downside is that I was now designing my own case. Which, to be fair, I'd wanted to do anyway.
+Then there was the parts shuffle. The first microcontroller I (accidentally) ordered was an ESP32-C3 DevKitM-1, which is far too big for the case. The round display I ended up with is Adafruit's, which is a different shape from the generic module the original case was designed around (round with a tab, 2 mounting holes, an SD slot on the back). The upside of Adafruit's board is its **Lite** pin, so backlight dimming works just like the original. The downside is that I was now designing my own case. Which, to be fair, I'd wanted to do anyway.
 
 ## The screen
 
@@ -98,7 +98,7 @@ I reworked the layout around how I actually glance at it:
 The color levels come from thresholds that are editable in Home Assistant. The defaults, inherited from the original project:
 
 | Metric | Moderate from | Poor from | Bad from |
-|---|---|---|---|
+| :---- | :---- | :---- | :---- |
 | CO₂ (ppm) | 1000 | 1250 | 1500 |
 | PM2.5 (µg/m³) | 15 | 25 | 35 |
 | VOC index | 150 | 225 | 300 |
@@ -119,11 +119,11 @@ substitutions:
 
 The status check ignores capitalization and also understands Bambu Lab's (`running`, `pause`) and OctoPrint's (`Printing`, `Paused`) wording. No printer at all? The bottom line just shows the clock.
 
-### Ten color schemes
+### Color schemes
 
 ![All ten color schemes, in dark and light versions](/images/blog/sen6x-air-quality-monitor/color-schemes.webp)
 
-doctormord's theme engine already let you recolor the screen from Home Assistant without reflashing. I added ten presets, each with a dark and a light version: Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Atom One, Rosé Pine, GitHub and Everforest. Yes, this was necessary.
+doctormord's theme engine already lets you recolor the screen from Home Assistant without reflashing. I added ten presets, each with a dark and a light version: Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Atom One, Rosé Pine, GitHub and Everforest. Yes, this was necessary.
 
 ### Everything else is a setting
 
@@ -145,7 +145,7 @@ A dark screen all night looks like a dead device. So during sleep hours, roughly
 
 ## The case
 
-![The three alternative front designs](/images/blog/sen6x-air-quality-monitor/case-fronts.webp)
+![Inside the case: the SEN66 sensor, with the breakout and SuperMini tucked along the right wall](/images/blog/sen6x-air-quality-monitor/inside-top.webp)
 
 I remixed doctormord's MakerWorld case into what I've been calling the alarm clock:
 
@@ -155,18 +155,9 @@ I remixed doctormord's MakerWorld case into what I've been calling the alarm clo
 - **A roomier SuperMini slot.** My wires are soldered to the board's edge pads, and the original slot grips the board by exactly those edges, so the solder joints hit the slot before the board seated. The slots are now wider and deeper, with a squared corner for the joints.
 - **A wiring channel** across the top, and side vents carried through the curved wall so air still reaches the sensor.
 
+![Renders of the three front face options](/images/blog/sen6x-air-quality-monitor/case-fronts.webp)
+
 There are three front faces to choose from: an 8-slot clock-radio grille (through-slots, more airflow), a 4-slot version, and an engraved art-deco sunburst. Print one front and the back; the fronts print face-down without supports.
-
-## Bugs worth mentioning
-
-**A typo in the published config.** One line in the original display code compared against a variable called `last_c` that didn't exist in that scope; it should have been `last_c_main`. Small fix, but it's the kind of thing that stops a first build cold.
-
-**The backlight that got stuck at 100%.** After I added sleep hours, the screen would occasionally sit at full brightness until a reboot. Two things were driving the backlight at once:
-
-- The original config turns the backlight on at boot with a one-second fade to 100%.
-- My brightness logic set the level immediately and then remembered what it had set.
-
-The fade finished *after* my code ran, so the screen ended up at 100% while my code believed it had already applied the right level. A once-a-minute refresh used to paper over this, until I optimized it to skip writes when nothing had changed. The fix (build 19) was to route all brightness changes through a single path that checks every second where the backlight is actually headed. Brightness changes now fade over a second instead of jumping, too.
 
 ## Developing without flashing
 
