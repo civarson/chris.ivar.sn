@@ -11,6 +11,9 @@ I wanted a desk monitor next to my Prusa CORE One and upcoming Formlabs Form Stu
 
 This post covers what I built, what I changed from the project it's based on, and the handful of things that bit me along the way. Everything is on GitHub in [my fork of SEN6X_ESPHOME](https://github.com/civarson/SEN6X_ESPHOME/tree/main/adafruit-supermini).
 
+> [!NOTE] Built with Claude
+> I used Claude heavily on this project, and it wouldn't exist without it. Figuring out how to do all of this and then actually doing it would have taken me several months; with Claude it took a weekend, and I learned a lot along the way. I'm still working out how to benefit from AI in my daily life, and this is one place where I've been genuinely blown away by what it can do. I'm always looking for creative ways to solve problems or be more efficient, and LLMs let me do that.
+
 The starting point is [doctormord's SEN6X_ESPHOME](https://github.com/doctormord/SEN6X_ESPHOME), an ESPHome air quality monitor built around a [Sensirion SEN66](https://sensirion.com/products/catalog/SEN66), an ESP32-C3 and a 1.28" round display, with an [enclosure on MakerWorld](https://makerworld.com/models/2422805). The air-quality logic, the theme engine, the polling that avoids sensor resets and the humidity compensation are all his work. If you want one of these and have his exact parts, build his.
 
 I didn't have his exact parts, and I had opinions about the screen. My version lives in its own `adafruit-supermini` folder in the fork, so his original stays untouched and the credit stays obvious.
