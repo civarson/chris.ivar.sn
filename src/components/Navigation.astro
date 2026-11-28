@@ -1,11 +1,23 @@
 ---
-import { Sun, Moon } from '@lucide/astro';
+import PixelIcon from './PixelIcon.astro';
+
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/tags', label: 'Tags' },
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/projects', label: 'Projects', icon: 'projects' },
+  { href: '/blog', label: 'Blog', icon: 'blog' },
+  { href: '/tags', label: 'Tags', icon: 'tags' },
+] as const;
+
+// Colour schemes defined in src/styles/global.css. Swatch = dark-mode background / text.
+const schemes = [
+  { id: 'default', label: 'Default', bg: '#141417', fg: '#b69cff' },
+  { id: 'ember', label: 'Ember', bg: '#170d06', fg: '#ff9838' },
+  { id: 'phosphor', label: 'Phosphor', bg: '#06110a', fg: '#3dff72' },
+  { id: 'dracula', label: 'Dracula', bg: '#282a36', fg: '#bd93f9' },
+  { id: 'catppuccin', label: 'Catppuccin', bg: '#1e1e2e', fg: '#cba6f7' },
+  { id: 'bluebonnet', label: 'Bluebonnet', bg: '#0d1120', fg: '#86a0ff' },
 ];
+
 const pathname = Astro.url.pathname;
 function isActiveHref(href: string) {
   if (href === '/') return pathname === '/';
@@ -13,27 +25,93 @@ function isActiveHref(href: string) {
 }
 function linkClass(href: string) {
   const active = isActiveHref(href);
-  return `text-sm transition-colors ${active ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`;
+  return `inline-flex items-center gap-2 text-sm transition-colors ${active ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`;
 }
+const iconBtn = 'inline-flex text-muted-foreground hover:text-foreground transition-colors';
 ---
 <nav class="sticky top-0 z-50">
-  <div class="container mx-auto px-6">
+  <div class="container mx-auto px-4 sm:px-6">
     <div class="flex h-16 items-center justify-center">
-      <div class="flex items-center gap-6">
+      <div class="flex items-center gap-4 sm:gap-6">
         {links.map((l) => (
-          <a href={l.href} class={linkClass(l.href)} aria-current={isActiveHref(l.href) ? 'page' : undefined}>{l.label}</a>
+          <a href={l.href} class={linkClass(l.href)} aria-current={isActiveHref(l.href) ? 'page' : undefined}>
+            <PixelIcon name={l.icon} class="size-6 hidden sm:block" />
+            <span>{l.label}</span>
+          </a>
         ))}
-        <button id="theme-toggle" type="button" aria-label="Toggle light/dark mode" class="text-muted-foreground hover:text-foreground transition-colors">
-          <Sun class="size-4 hidden dark:block" aria-hidden="true" />
-          <Moon class="size-4 block dark:hidden" aria-hidden="true" />
-        </button>
+        <div class="flex items-center gap-3 sm:gap-4">
+          <button id="theme-toggle" type="button" aria-label="Toggle light/dark mode" class={iconBtn}>
+            <PixelIcon name="sun" class="size-6 hidden dark:block" />
+            <PixelIcon name="moon" class="size-6 block dark:hidden" />
+          </button>
+          <div class="relative">
+            <button id="scheme-toggle" type="button" aria-label="Color theme" aria-haspopup="menu" aria-expanded="false" aria-controls="scheme-menu" class={iconBtn}>
+              <PixelIcon name="palette" />
+            </button>
+            <div id="scheme-menu" role="menu" hidden
+                 class="absolute right-0 top-full mt-3 w-48 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+              {schemes.map((s) => (
+                <button type="button" role="menuitemradio" aria-checked="false" data-scheme={s.id}
+                        class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted outline-none">
+                  <span class="size-4 shrink-0 rounded-full border border-border" style={`background: linear-gradient(135deg, ${s.bg} 50%, ${s.fg} 50%)`}></span>
+                  <span class="flex-1">{s.label}</span>
+                  <span class="scheme-check text-xs opacity-0" aria-hidden="true">●</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </nav>
 <script>
+  const root = document.documentElement;
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const dark = document.documentElement.classList.toggle('dark');
+    const dark = root.classList.toggle('dark');
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+  });
+
+  const toggle = document.getElementById('scheme-toggle');
+  const menu = document.getElementById('scheme-menu');
+  const items = Array.from(menu?.querySelectorAll<HTMLButtonElement>('[data-scheme]') ?? []);
+
+  function markCurrent() {
+    const current = root.dataset.scheme ?? 'default';
+    for (const item of items) {
+      const on = item.dataset.scheme === current;
+      item.setAttribute('aria-checked', String(on));
+      item.querySelector('.scheme-check')?.classList.toggle('opacity-0', !on);
+      item.classList.toggle('font-medium', on);
+    }
+  }
+  function setOpen(open: boolean) {
+    if (!menu || !toggle) return;
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) (items.find((i) => i.getAttribute('aria-checked') === 'true') ?? items[0])?.focus();
+  }
+  markCurrent();
+  toggle?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(menu?.hidden ?? false); });
+  for (const item of items) {
+    item.addEventListener('click', () => {
+      const id = item.dataset.scheme ?? 'default';
+      if (id === 'default') delete root.dataset.scheme; else root.dataset.scheme = id;
+      try { localStorage.setItem('scheme', id); } catch {}
+      markCurrent();
+      setOpen(false);
+      toggle?.focus();
+    });
+  }
+  document.addEventListener('click', (e) => { if (menu && !menu.hidden && !menu.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!menu || menu.hidden) return;
+    if (e.key === 'Escape') { setOpen(false); toggle?.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLButtonElement);
+      const next = (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[next]?.focus();
+    }
   });
 </script>

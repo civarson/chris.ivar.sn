@@ -34,6 +34,9 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
         const stored = localStorage.getItem('theme');
         const dark = stored ? stored !== 'light' : true; // dark by default
         document.documentElement.classList.toggle('dark', dark);
+        let scheme = null;
+        try { scheme = localStorage.getItem('scheme'); } catch {}
+        if (scheme && scheme !== 'default') document.documentElement.dataset.scheme = scheme;
       })();
     </script>
 
