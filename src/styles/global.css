@@ -88,9 +88,10 @@
   --sidebar-ring: oklch(71% .17 293.5);        /* sidebar focus ring */
 }
 
+
 /* ===== COLOR SCHEMES (generated) — html[data-scheme="..."], default = no attribute ===== */
 /* Ember */
-[data-scheme="ember"] {
+:root[data-scheme="ember"] {
   --background: #fff6ee;
   --foreground: #8a3500;
   --card: #fffaf5;
@@ -119,7 +120,7 @@
   --sidebar-border: #efd6be;
   --sidebar-ring: #d9600a;
 }
-[data-scheme="ember"].dark {
+:root[data-scheme="ember"].dark {
   --background: #170d06;
   --foreground: #ff9838;
   --card: #21130a;
@@ -149,7 +150,7 @@
   --sidebar-ring: #ffb35c;
 }
 /* Phosphor */
-[data-scheme="phosphor"] {
+:root[data-scheme="phosphor"] {
   --background: #f1faf3;
   --foreground: #0b5a22;
   --card: #f9fefa;
@@ -178,7 +179,7 @@
   --sidebar-border: #cbe6d3;
   --sidebar-ring: #0f9a43;
 }
-[data-scheme="phosphor"].dark {
+:root[data-scheme="phosphor"].dark {
   --background: #06110a;
   --foreground: #3dff72;
   --card: #0a1a0f;
@@ -208,7 +209,7 @@
   --sidebar-ring: #86ffa8;
 }
 /* Dracula */
-[data-scheme="dracula"] {
+:root[data-scheme="dracula"] {
   --background: #fffbeb;
   --foreground: #1f1f1f;
   --card: #fffef6;
@@ -237,7 +238,7 @@
   --sidebar-border: #e6dfc3;
   --sidebar-ring: #644ac9;
 }
-[data-scheme="dracula"].dark {
+:root[data-scheme="dracula"].dark {
   --background: #282a36;
   --foreground: #f8f8f2;
   --card: #21222c;
@@ -267,7 +268,7 @@
   --sidebar-ring: #bd93f9;
 }
 /* Catppuccin */
-[data-scheme="catppuccin"] {
+:root[data-scheme="catppuccin"] {
   --background: #eff1f5;
   --foreground: #4c4f69;
   --card: #f8f9fb;
@@ -296,7 +297,7 @@
   --sidebar-border: #ccd0da;
   --sidebar-ring: #8839ef;
 }
-[data-scheme="catppuccin"].dark {
+:root[data-scheme="catppuccin"].dark {
   --background: #1e1e2e;
   --foreground: #cdd6f4;
   --card: #181825;
@@ -326,7 +327,7 @@
   --sidebar-ring: #cba6f7;
 }
 /* Bluebonnet */
-[data-scheme="bluebonnet"] {
+:root[data-scheme="bluebonnet"] {
   --background: #f5f7ff;
   --foreground: #1b2347;
   --card: #ffffff;
@@ -355,7 +356,7 @@
   --sidebar-border: #d6ddf5;
   --sidebar-ring: #3e5bd8;
 }
-[data-scheme="bluebonnet"].dark {
+:root[data-scheme="bluebonnet"].dark {
   --background: #0d1120;
   --foreground: #dde5ff;
   --card: #131a2d;
